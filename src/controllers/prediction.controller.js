@@ -52,43 +52,9 @@ async function predict(req, res) {
     }
 }
 
-// Listar todas las predicciones guardadas
-async function getPredictions(req, res) {
-    try {
-        const predicciones = await predictionService.obtenerPredicciones();
-        res.status(200).json({ predictions: predicciones });
-    } catch (error) {
-        res.status(500).json({ error: error.message });
-    }
-}
-
-// Obtener una predicción por id
-async function getPredictionById(req, res) {
-    const { id } = req.params;
-
-    // Evitar el CastError si el id no tiene formato de ObjectId
-    if (!mongoose.Types.ObjectId.isValid(id)) {
-        return res.status(400).json({ error: "Identificador no válido" });
-    }
-
-    try {
-        const prediccion = await predictionService.obtenerPrediccionPorId(id);
-
-        if (!prediccion) {
-            return res.status(404).json({ error: "La predicción no existe" });
-        }
-
-        res.status(200).json({ prediction: prediccion });
-    } catch (error) {
-        res.status(500).json({ error: error.message });
-    }
-}
-
 module.exports = {
     health,
     ready,
     getFeatures,
-    predict,
-    getPredictions,
-    getPredictionById
+    predict
 };

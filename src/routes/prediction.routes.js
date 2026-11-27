@@ -12,7 +12,6 @@ router.get("/features", controller.getFeatures);
 
 // Predicciones
 router.post("/predictions", controller.predict);
-router.get("/predictions", controller.getPredictions);
-router.get("/predictions/:id", controller.getPredictionById);
 
 module.exports = router;
+
