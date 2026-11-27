@@ -1,23 +1,31 @@
 'use strict';
 
-const mongoose = require("mongoose");
 const predictionService = require("../services/prediction.service");
 
-// Comprobar que el servidor responde
+const MODEL_VERSION = process.env.MODEL_VERSION || "v1.0";
+
+// Comprobar que el servicio está en funcionamiento
 function health(req, res) {
-    res.json({ status: "ok" });
+    res.json({
+        status: "ok",
+        service: "prediction-service"
+    });
 }
 
-// Comprobar que el modelo y la base de datos están listos
+// Comprobar que el modelo ONNX está cargado y listo
 function ready(req, res) {
-    const modelo = predictionService.isModelReady();
-    const baseDatos = mongoose.connection.readyState === 1;
-
-    if (modelo && baseDatos) {
-        return res.json({ status: "ready" });
+    if (predictionService.isModelReady()) {
+        return res.status(200).json({
+            ready: true,
+            modelVersion: MODEL_VERSION
+        });
     }
 
-    res.status(503).json({ status: "not ready", modelo, baseDatos });
+    res.status(503).json({
+        ready: false,
+        modelVersion: MODEL_VERSION,
+        message: "Model is not ready"
+    });
 }
 
 // Consultar características
@@ -29,6 +37,14 @@ function getFeatures(req, res) {
 
 // Procesar petición de predicción
 async function predict(req, res) {
+
+    // 503 si el modelo no está listo
+    if (!predictionService.isModelReady()) {
+        return res.status(503).json({
+            error: "Model is not ready"
+        });
+    }
+
     try {
         const { features, meta } = req.body || {};
 
